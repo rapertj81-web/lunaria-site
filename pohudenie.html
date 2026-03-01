@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lunaria Fit</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background: linear-gradient(135deg, #ffe6f0, #fff5f7);
+    color:#555;
+}
+.container {
+    max-width:600px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:25px;
+    margin-top:20px;
+    box-shadow:0 15px 40px rgba(255,105,180,0.2);
+}
+h1 {
+    text-align:center;
+    color:#ff6f9c;
+    font-weight:500;
+}
+.subtitle{
+    text-align:center;
+    font-size:14px;
+    color:#999;
+}
+input, select {
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    border-radius:12px;
+    border:1px solid #f0cbd7;
+}
+button {
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(90deg,#ff8fb1,#ff6f9c);
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+button:hover {
+    transform:scale(1.03);
+}
+.result {
+    margin-top:15px;
+    padding:12px;
+    background:#fff0f5;
+    border-radius:14px;
+}
+.motivation {
+    margin-top:20px;
+    padding:15px;
+    background:#fff7fa;
+    border-radius:14px;
+    font-size:14px;
+    text-align:center;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🌸 Lunaria Fit</h1>
+<p class="subtitle">Мягкий путь к стройности</p>
+
+<input type="number" id="age" placeholder="Возраст">
+<input type="number" id="height" placeholder="Рост (см)">
+<input type="number" id="weight" placeholder="Вес (кг)">
+<select id="activity">
+<option value="1.2">Минимальная активность</option>
+<option value="1.375">Лёгкая активность</option>
+<option value="1.55">Средняя активность</option>
+<option value="1.725">Высокая активность</option>
+</select>
+
+<button onclick="calculate()">Рассчитать мой план</button>
+
+<div class="result" id="info"></div>
+
+<h3>📈 Мой прогресс</h3>
+<input type="number" id="newWeight" placeholder="Вес сегодня">
+<button onclick="addWeight()">Сохранить</button>
+
+<canvas id="chart"></canvas>
+
+<div class="motivation">
+Ты не обязана быть идеальной.  
+Ты обязана быть счастливой 💗
+</div>
+
+<button onclick="unlock()">💎 Разблокировать PRO рецепты</button>
+<div id="pro"></div>
+
+</div>
+
+<script>
+let weights = JSON.parse(localStorage.getItem("weights")) || [];
+let labels = JSON.parse(localStorage.getItem("labels")) || [];
+
+let ctx = document.getElementById('chart').getContext('2d');
+let chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Вес',
+            data: weights,
+            borderColor: '#ff6f9c',
+            backgroundColor: 'rgba(255,111,156,0.2)',
+            fill:true,
+            tension:0.4
+        }]
+    }
+});
+
+function calculate(){
+let age=+document.getElementById("age").value;
+let height=+document.getElementById("height").value;
+let weight=+document.getElementById("weight").value;
+let activity=+document.getElementById("activity").value;
+
+let bmr=10*weight+6.25*height-5*age-161;
+let calories=Math.round(bmr*activity);
+let deficit=calories-350;
+
+document.getElementById("info").innerHTML=
+"Поддержание: "+calories+" ккал<br>Мягкое похудение: "+deficit+" ккал";
+}
+
+function addWeight(){
+let w=document.getElementById("newWeight").value;
+if(!w) return;
+weights.push(w);
+labels.push(new Date().toLocaleDateString());
+localStorage.setItem("weights",JSON.stringify(weights));
+localStorage.setItem("labels",JSON.stringify(labels));
+chart.update();
+}
+
+function unlock(){
+document.getElementById("pro").innerHTML=
+"<p>🥑 Завтрак: омлет + авокадо<br>🐟 Обед: лосось + киноа<br>🍓 Ужин: творог + ягоды<br>💧 Вода: 2-2.5л</p>";
+}
+</script>
+
+</body>
+</html>
